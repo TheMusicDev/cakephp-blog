@@ -32,8 +32,8 @@ One folder per article. The folder name is the address, in lowercase-with-dashes
 ---
 title: How to check a used hard drive's health
 description: Used for search results and previews.
-date: 2026-11-28
-updated: 2026-12-01      # optional; set after a real edit
+date: 2026-11-28 14:30:00  # time required; UTC unless an offset is given
+updated: 2026-12-01 09:00:00  # optional; set after a real edit
 status: draft            # draft or published
 category: buying-guides  # lowercase-with-dashes
 tags: [smart, hdd]       # optional

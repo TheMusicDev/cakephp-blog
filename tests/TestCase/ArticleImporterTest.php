@@ -84,6 +84,25 @@ class ArticleImporterTest extends TestCase
         $this->assertSame(['hdd'], $names);
     }
 
+    public function testDatesKeepTheirTimeInUtc(): void
+    {
+        $this->article('timed', "title: Timed\nupdated: 2026-01-03T10:30:00-05:00");
+        $this->importer()->import();
+
+        $row = $this->fetchTable('TheMusicDev/Blog.Articles')->find()->firstOrFail();
+        $this->assertSame('2026-01-02 00:00:00', $row->get('published_on')->format('Y-m-d H:i:s'));
+        $this->assertSame('2026-01-03 15:30:00', $row->get('updated_on')->format('Y-m-d H:i:s'));
+    }
+
+    public function testDateWithoutTimeFails(): void
+    {
+        $this->article('bare', "title: Bare\nupdated: 2026-01-03");
+
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage('bare: updated must be YYYY-MM-DD HH:MM:SS');
+        $this->importer()->import();
+    }
+
     public function testOneBrokenArticleChangesNothing(): void
     {
         $this->article('good', 'title: Good');
@@ -132,7 +151,7 @@ class ArticleImporterTest extends TestCase
         $status = str_contains($meta, 'status:') ? '' : "status: published\n";
         file_put_contents(
             "$folder/index.md",
-            "---\n$meta\n{$status}description: About it\ndate: 2026-01-02\ncategory: guides\n---\n$body\n",
+            "---\n$meta\n{$status}description: About it\ndate: 2026-01-02 00:00:00\ncategory: guides\n---\n$body\n",
         );
     }
 

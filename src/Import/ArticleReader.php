@@ -3,7 +3,9 @@ declare(strict_types=1);
 
 namespace TheMusicDev\Blog\Import;
 
+use DateTimeImmutable;
 use DateTimeInterface;
+use DateTimeZone;
 use League\CommonMark\Extension\ExternalLink\ExternalLinkExtension;
 use League\CommonMark\GithubFlavoredMarkdownConverter;
 use RuntimeException;
@@ -17,7 +19,7 @@ use Symfony\Component\Yaml\Yaml;
 class ArticleReader
 {
     // Raise this when the same files must produce a different row, so every article is imported again.
-    private const VERSION = '2';
+    private const VERSION = '3';
 
     private const NAME = '/^[a-z0-9]+(-[a-z0-9]+)*$/';
 
@@ -130,13 +132,16 @@ class ArticleReader
                 $fail("$field is required");
             }
         }
+        // The parser reads a date with no time as midnight, so the text itself is checked for one.
+        $hasTime = fn(string $key) => ($meta[$key] ?? null) instanceof DateTimeInterface
+            && preg_match("/^$key:[ \t]*\d{4}-\d\d?-\d\d?(?:[Tt]|[ \t]+)\d/m", $parts[1]) === 1;
         $date = $meta['date'] ?? null;
-        if (!$date instanceof DateTimeInterface) {
-            $fail('date is required, as YYYY-MM-DD');
+        if (!$hasTime('date')) {
+            $fail('date is required, as YYYY-MM-DD HH:MM:SS');
         }
         $updated = $meta['updated'] ?? $date;
-        if (isset($meta['updated']) && !$updated instanceof DateTimeInterface) {
-            $fail('updated must be YYYY-MM-DD');
+        if (isset($meta['updated']) && !$hasTime('updated')) {
+            $fail('updated must be YYYY-MM-DD HH:MM:SS');
         }
         $tags = $meta['tags'] ?? [];
         foreach (array_merge([$meta['category'] ?? null], is_array($tags) ? $tags : [null]) as $name) {
@@ -188,8 +193,8 @@ class ArticleReader
                 'category' => $meta['category'],
                 'author' => $author,
                 'draft' => $status === 'draft',
-                'published_on' => $date->format('Y-m-d'),
-                'updated_on' => $updated->format('Y-m-d'),
+                'published_on' => $this->utc($date),
+                'updated_on' => $this->utc($updated),
                 'image' => $image,
                 'image_alt' => (string)$alt,
                 'image_credit_html' => $markdown->convert((string)($meta['image_credit'] ?? ''))->getContent(),
@@ -197,6 +202,19 @@ class ArticleReader
             ],
             'tags' => array_values(array_unique($tags)),
         ];
+    }
+
+    /**
+     * A time with no offset is UTC.
+     *
+     * @param \DateTimeInterface $date From the front matter.
+     * @return string As stored.
+     */
+    private function utc(DateTimeInterface $date): string
+    {
+        return DateTimeImmutable::createFromInterface($date)
+            ->setTimezone(new DateTimeZone('UTC'))
+            ->format('Y-m-d H:i:s');
     }
 
     /**
