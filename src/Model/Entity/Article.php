@@ -13,8 +13,8 @@ use Cake\ORM\Entity;
  * @property string $category
  * @property string $author
  * @property bool $draft
- * @property \Cake\I18n\Date $published_on
- * @property \Cake\I18n\Date $updated_on
+ * @property \Cake\I18n\DateTime $published_on
+ * @property \Cake\I18n\DateTime $updated_on
  * @property string|null $image
  * @property string $image_alt
  * @property string $image_credit_html

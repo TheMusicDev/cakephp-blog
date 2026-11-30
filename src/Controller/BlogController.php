@@ -74,7 +74,7 @@ class BlogController extends Controller
                 . '      <title>' . $text($article->title) . "</title>\n"
                 . "      <link>$link</link>\n"
                 . "      <guid>$link</guid>\n"
-                . '      <pubDate>' . gmdate(DATE_RSS, (int)strtotime($article->published_on->format('Y-m-d') . ' UTC'))
+                . '      <pubDate>' . $article->published_on->format(DATE_RSS)
                 . "</pubDate>\n"
                 . '      <description>' . $text($article->description) . "</description>\n"
                 . "    </item>\n";
