@@ -1,0 +1,23 @@
+{
+    "name": "themusicdev/cakephp-blog",
+    "description": "CakePHP blog written as Markdown files and imported into the database",
+    "type": "cakephp-plugin",
+    "license": "MIT",
+    "require": {
+        "php": ">=8.2",
+        "cakephp/cakephp": "^5.3",
+        "cakephp/migrations": "^5.0",
+        "league/commonmark": "^2.10",
+        "symfony/yaml": "^8.1"
+    },
+    "autoload": {
+        "psr-4": {
+            "TheMusicDev\\Blog\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "TheMusicDev\\Blog\\Test\\": "tests/"
+        }
+    }
+}
