@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace TheMusicDev\Blog\Import;
 
+use Cake\Utility\Text;
 use DateTimeImmutable;
 use DateTimeInterface;
 use DateTimeZone;
@@ -19,7 +20,7 @@ use Symfony\Component\Yaml\Yaml;
 class ArticleReader
 {
     // Raise this when the same files must produce a different row, so every article is imported again.
-    private const VERSION = '3';
+    private const VERSION = '4';
 
     private const NAME = '/^[a-z0-9]+(-[a-z0-9]+)*$/';
 
@@ -198,10 +199,46 @@ class ArticleReader
                 'image' => $image,
                 'image_alt' => (string)$alt,
                 'image_credit_html' => $markdown->convert((string)($meta['image_credit'] ?? ''))->getContent(),
-                'body_html' => $html,
+                'body_html' => $this->headingIds($this->linkPictures($html)),
             ],
             'tags' => array_values(array_unique($tags)),
         ];
+    }
+
+    /**
+     * Each picture opens on its own, so its text can be read on a phone. One
+     * that is already a link keeps its link.
+     *
+     * @param string $html Article body.
+     * @return string
+     */
+    private function linkPictures(string $html): string
+    {
+        return (string)preg_replace(
+            '#<a\b.*?</a>(*SKIP)(*F)|<img src="([^"]*)"[^>]*>#s',
+            '<a class="zoom" href="$1">$0</a>',
+            $html,
+        );
+    }
+
+    /**
+     * Gives each section heading an address, for a table of contents.
+     *
+     * @param string $html Article body.
+     * @return string
+     */
+    private function headingIds(string $html): string
+    {
+        $used = [];
+
+        return (string)preg_replace_callback('#<h2>(.*?)</h2>#s', function (array $heading) use (&$used): string {
+            $slug = strtolower(Text::slug(html_entity_decode(strip_tags($heading[1]), ENT_QUOTES | ENT_HTML5)));
+            $slug = $slug === '' ? 'section' : $slug;
+            $used[$slug] = ($used[$slug] ?? 0) + 1;
+            $id = $used[$slug] > 1 ? "$slug-{$used[$slug]}" : $slug;
+
+            return "<h2 id=\"$id\">{$heading[1]}</h2>";
+        }, $html);
     }
 
     /**

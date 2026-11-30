@@ -53,6 +53,7 @@ bin/cake blog import           # changed articles only
 bin/cake blog import --force   # all of them
 ```
 
+- The import links each picture to its own file (class `zoom`) and gives each `##` heading an id. A lightbox or table of contents is the app's job
 - Drafts are imported too, marked `draft`. Showing or hiding them is the app's job. Their pictures are public to anyone who guesses the address
 - An article is imported when any file in its folder changed
 - A deleted folder removes its row and pictures
