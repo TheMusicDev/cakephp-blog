@@ -84,6 +84,19 @@ class ArticleImporterTest extends TestCase
         $this->assertSame(['hdd'], $names);
     }
 
+    public function testPicturesOpenAloneAndHeadingsHaveAddresses(): void
+    {
+        $this->article('long', 'title: Long', "![p](p.png) [![q](p.png)](https://other.test/)\n\n## A & B\n\n## A & B");
+        file_put_contents("{$this->dir}/src/long/p.png", 'one');
+        $this->importer()->import();
+
+        $html = $this->fetchTable('TheMusicDev/Blog.Articles')->find()->firstOrFail()->get('body_html');
+        $this->assertStringContainsString('<a class="zoom" href="/media/blog/long/p.png"><img', $html);
+        $this->assertSame(1, substr_count($html, 'class="zoom"'), 'a linked picture keeps its own link');
+        $this->assertStringContainsString('<h2 id="a-b">A &amp; B</h2>', $html);
+        $this->assertStringContainsString('<h2 id="a-b-2">', $html);
+    }
+
     public function testDatesKeepTheirTimeInUtc(): void
     {
         $this->article('timed', "title: Timed\nupdated: 2026-01-03T10:30:00-05:00");
