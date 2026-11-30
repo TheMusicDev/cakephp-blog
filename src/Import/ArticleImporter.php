@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace TheMusicDev\Blog\Import;
 
+use Cake\ORM\Entity;
 use Cake\ORM\Locator\LocatorAwareTrait;
 use Cake\Utility\Filesystem;
 use RuntimeException;
@@ -113,9 +114,15 @@ class ArticleImporter
         $tags = $this->fetchTable('TheMusicDev/Blog.Tags');
 
         return array_map(
-            fn(string $name) => $tags->find()->where(['name' => $name])->first()
-                ?? $tags->saveOrFail($tags->newEntity(['name' => $name])),
+            function (string $name, int $position) use ($tags) {
+                $tag = $tags->find()->where(['name' => $name])->first()
+                    ?? $tags->saveOrFail($tags->newEntity(['name' => $name]));
+                $tag->set('_joinData', new Entity(['position' => $position]));
+
+                return $tag;
+            },
             $names,
+            array_keys($names),
         );
     }
 

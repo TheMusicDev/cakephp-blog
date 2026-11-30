@@ -17,7 +17,7 @@ use Symfony\Component\Yaml\Yaml;
 class ArticleReader
 {
     // Raise this when the same files must produce a different row, so every article is imported again.
-    private const VERSION = '1';
+    private const VERSION = '2';
 
     private const NAME = '/^[a-z0-9]+(-[a-z0-9]+)*$/';
 
