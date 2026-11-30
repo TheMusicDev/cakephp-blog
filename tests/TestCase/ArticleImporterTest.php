@@ -46,7 +46,7 @@ class ArticleImporterTest extends TestCase
         $this->assertStringContainsString('target="_blank"', $first->get('body_html'));
         $this->assertFalse($first->get('draft'));
         $this->assertTrue($articles->find()->where(['slug' => 'second'])->firstOrFail()->get('draft'));
-        $this->assertCount(2, $first->get('tags'));
+        $this->assertSame(['hdd', 'ssd'], array_column($first->get('tags'), 'name'));
         $this->assertStringEqualsFile("{$this->dir}/media/first/p.png", 'one');
 
         $this->assertSame(2, $this->importer()->import()['unchanged']);
@@ -61,6 +61,12 @@ class ArticleImporterTest extends TestCase
         (new Filesystem())->deleteDir("{$this->dir}/media/first");
         $this->assertSame(['first'], $this->importer()->import()['updated']);
         $this->assertFileExists("{$this->dir}/media/first/p.png");
+
+        // Tags keep the article's order, also when only the order changes.
+        $this->article('first', "title: First\ntags: [ssd, hdd]");
+        $this->importer()->import();
+        $reordered = $articles->find()->contain('Tags')->where(['slug' => 'first'])->firstOrFail();
+        $this->assertSame(['ssd', 'hdd'], array_column($reordered->get('tags'), 'name'));
 
         $this->article('first', "title: Renamed\ntags: [nvme]");
         $this->importer()->import();

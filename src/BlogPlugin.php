@@ -10,4 +10,6 @@ use Cake\Core\BasePlugin;
  */
 class BlogPlugin extends BasePlugin
 {
+    // Loading the plugin gives the site its /blog pages.
+    protected bool $routesEnabled = true;
 }

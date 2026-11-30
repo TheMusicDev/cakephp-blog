@@ -11,6 +11,19 @@ Why it works this way: [docs/design.md](docs/design.md).
 3. `bin/cake blog import` on every deploy
 4. Ignore the pictures folder in git (default `webroot/media/`)
 
+## Pages
+
+Loading the plugin adds:
+
+| Route name | Address |
+|---|---|
+| `blog.index` | `/blog` (paginated, `?page=N`) |
+| `blog.view` | `/blog/{slug}` |
+| `blog.category`, `blog.tag` | `/blog/category/{name}`, `/blog/tag/{name}` |
+| `blog.feed` | `/blog/feed.xml` (RSS) |
+
+Drafts are never shown. The pages set no cookie. To restyle, copy `templates/Blog/*.php` to the app's `templates/plugin/TheMusicDev/Blog/Blog/`. Page titles, structured data and sitemaps are the app's job.
+
 ## Writing an article
 
 One folder per article. The folder name is the address, in lowercase-with-dashes (not `category`, `tag` or `page`). Pictures go beside `index.md` and are linked by file name.
@@ -56,3 +69,6 @@ Under the `Blog` key in the app's `config/app.php`; defaults in `config/app_defa
 | `mediaDir`, `mediaUrl` | `webroot/media/blog`, `/media/blog` |
 | `defaultAuthor` | `''` |
 | `authorsKey` | `null`; a Configure key whose array keys are the known authors |
+| `routeMiddleware` | `[]`; route middleware for the public pages, registered in the app's `config/routes.php` |
+| `perPage` | `20` |
+| `feed` | `title` and `description` of the RSS feed |

@@ -13,5 +13,9 @@ return [
         'defaultAuthor' => '',
         // Configure key listing the known authors as key => anything; null accepts any name.
         'authorsKey' => null,
+        // Registered route middleware to apply to the public pages, such as a cache scope.
+        'routeMiddleware' => [],
+        'perPage' => 20,
+        'feed' => ['title' => 'Blog', 'description' => 'New articles.'],
     ],
 ];
