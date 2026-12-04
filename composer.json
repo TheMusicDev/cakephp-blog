@@ -8,7 +8,7 @@
         "cakephp/cakephp": "^5.3",
         "cakephp/migrations": "^5.0",
         "league/commonmark": "^2.10",
-        "symfony/yaml": "^8.1"
+        "symfony/yaml": "^7.2 || ^8.1"
     },
     "require-dev": {
         "cakephp/cakephp-codesniffer": "^5.3",
