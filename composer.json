@@ -10,6 +10,16 @@
         "league/commonmark": "^2.10",
         "symfony/yaml": "^8.1"
     },
+    "require-dev": {
+        "cakephp/cakephp-codesniffer": "^5.3",
+        "cakedc/cakephp-phpstan": "^4.3",
+        "phpstan/extension-installer": "^1.4",
+        "phpstan/phpstan": "^2",
+        "phpunit/phpunit": "^11.5.3 || ^12.1.3 || ^13.0"
+    },
+    "suggest": {
+        "cakephp/migrations": "Needed to create the articles and tags tables (bin/cake migrations migrate -p TheMusicDev/Blog)"
+    },
     "autoload": {
         "psr-4": {
             "TheMusicDev\\Blog\\": "src/"
@@ -17,7 +27,27 @@
     },
     "autoload-dev": {
         "psr-4": {
-            "TheMusicDev\\Blog\\Test\\": "tests/"
+            "TheMusicDev\\Blog\\Test\\": "tests/",
+            "BlogTestApp\\": "tests/test_app/src/"
         }
+    },
+    "scripts": {
+        "check": [
+            "@test",
+            "@cs-check",
+            "@stan"
+        ],
+        "cs-check": "phpcs --colors -p",
+        "cs-fix": "phpcbf --colors -p",
+        "stan": "phpstan analyse --no-progress --memory-limit=512M",
+        "test": "phpunit --colors=always"
+    },
+    "config": {
+        "allow-plugins": {
+            "cakephp/plugin-installer": true,
+            "dealerdirect/phpcodesniffer-composer-installer": true,
+            "phpstan/extension-installer": true
+        },
+        "sort-packages": true
     }
 }
